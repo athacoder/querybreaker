@@ -1,0 +1,72 @@
+{
+ "wrong": "duckdb without optimizer",
+ "by_hand": true,
+ "name": "asof-null",
+ "title": "With the optimizer off, an ASOF join matches a NULL",
+ "url": "",
+ "status": "No upstream report looked up. Right in 2.0.1.",
+ "cause": "NULL is never greater than or equal to anything, so the right answer is no rows. Here the optimized plan is right and the plain one is wrong.",
+ "versions": {
+  "duckdb": "1.1.1",
+  "sqlite": "3.49.1"
+ },
+ "seed": 1007072,
+ "engine": "duckdb",
+ "kind": "wrong rows",
+ "how": "its optimizer changes the answer, and nobody else can say which is right",
+ "rules": [
+  "statistics_propagation"
+ ],
+ "shape": [
+  "JOIN"
+ ],
+ "results": {
+  "duckdb": [],
+  "duckdb without optimizer": [
+   [
+    1
+   ]
+  ],
+  "sqlite": "OperationalError: near \"ASOF\": syntax error"
+ },
+ "trail": [
+  "SELECT * FROM (SELECT * FROM (SELECT DISTINCT x2.s AS c0, COALESCE(x2.id, 0) AS c1 FROM t1 x1 ASOF JOIN t2 x2 ON x1.b >= x2.id AND x1.id = x2.a CROSS JOIN (SELECT DISTINCT (SELECT COUNT(DISTINCT x6.b) FROM t2 x5 RIGHT JOIN t2 x6 ON x5.b = x6.id WHERE 3 IS NOT DISTINCT FROM x5.b) AS c0, x4.id AS c1, x4.id AS c2 FROM t0 x4) x3) u1 EXCEPT SELECT * FROM (SELECT x13.s AS c0, x12.id AS c1 FROM (SELECT MIN(x9.c0) OVER () AS c0, x8.a AS c1 FROM t1 x8 RIGHT JOIN (SELECT DISTINCT (SELECT COUNT(DISTINCT x6.b) FROM t2 x5 RIGHT JOIN t2 x6 ON x5.b = x6.id WHERE 3 IS NOT DISTINCT FROM x5.b) AS c0, x4.id AS c1, x4.id AS c2 FROM t0 x4) x9 ON x8.id = x9.c2 WHERE NOT EXISTS (SELECT 1 FROM (SELECT DISTINCT (SELECT COUNT(DISTINCT x6.b) FROM t2 x5 RIGHT JOIN t2 x6 ON x5.b = x6.id WHERE 3 IS NOT DISTINCT FROM x5.b) AS c0, x4.id AS c1, x4.id AS c2 FROM t0 x4) x10 RIGHT JOIN t1 x11 ON x10.c1 = x11.b WHERE x11.id IS NULL)) x7 FULL JOIN t1 x12 ON x7.c0 = x12.a RIGHT JOIN t1 x13 ON x7.c1 = x13.b WHERE NOT ((x12.id + 2) > x12.id)) u2) u3 ORDER BY 1 DESC NULLS LAST, 2 ASC NULLS FIRST LIMIT 3",
+  "SELECT * FROM (SELECT DISTINCT x2.s AS c0, COALESCE(x2.id, 0) AS c1 FROM t1 x1 ASOF JOIN t2 x2 ON x1.b >= x2.id AND x1.id = x2.a CROSS JOIN (SELECT DISTINCT (SELECT COUNT(DISTINCT x6.b) FROM t2 x5 RIGHT JOIN t2 x6 ON x5.b = x6.id WHERE 3 IS NOT DISTINCT FROM x5.b) AS c0, x4.id AS c1, x4.id AS c2 FROM t0 x4) x3) u1 EXCEPT SELECT * FROM (SELECT x7.s AS c0, x8.c0 AS c1 FROM t1 x7 RIGHT JOIN (SELECT DISTINCT (SELECT COUNT(DISTINCT x6.b) FROM t2 x5 RIGHT JOIN t2 x6 ON x5.b = x6.id WHERE 3 IS NOT DISTINCT FROM x5.b) AS c0, x4.id AS c1, x4.id AS c2 FROM t0 x4) x8 ON x7.id = x8.c2 WHERE EXISTS (SELECT 1 FROM (SELECT DISTINCT (SELECT COUNT(DISTINCT x6.b) FROM t2 x5 RIGHT JOIN t2 x6 ON x5.b = x6.id WHERE 3 IS NOT DISTINCT FROM x5.b) AS c0, x4.id AS c1, x4.id AS c2 FROM t0 x4) x9 CROSS JOIN t2 x10)) u2",
+  "SELECT * FROM (SELECT DISTINCT x2.s AS c0, COALESCE(x2.id, 0) AS c1 FROM t1 x1 ASOF JOIN t2 x2 ON x1.b >= x2.id AND x1.id = x2.a CROSS JOIN t0 x3) u1 EXCEPT SELECT * FROM (SELECT x4.s AS c0, x4.id AS c1 FROM t1 x4 JOIN (SELECT * FROM (SELECT x6.id AS c0 FROM t2 x6 LEFT JOIN t2 x7 ON x6.b > x6.id) u3 ORDER BY 1 DESC NULLS FIRST LIMIT 1) x5 ON x4.id = x4.id) u2",
+  "SELECT * FROM (SELECT DISTINCT x2.s AS c0, COALESCE(x2.id, 0) AS c1 FROM t1 x1 ASOF JOIN t2 x2 ON x1.b >= x2.id AND x1.id = x2.a CROSS JOIN t0 x3) u1 EXCEPT SELECT * FROM (SELECT x4.s AS c0, x4.id AS c1 FROM t0 x4) u2",
+  "SELECT DISTINCT x2.s AS c0, (x2.id + 0) AS c1 FROM t1 x1 ASOF JOIN t2 x2 ON x1.b >= x2.id AND x1.id = x2.a CROSS JOIN t0 x3",
+  "SELECT DISTINCT x2.s AS c0, x1.id AS c1 FROM t1 x1 ASOF JOIN t2 x2 ON x1.b >= x2.id AND x1.id = x2.a CROSS JOIN t0 x3",
+  "SELECT DISTINCT x1.s AS c0, x1.id AS c1 FROM t1 x1 ASOF JOIN t2 x2 ON x1.b >= x2.id AND x1.id = x2.a CROSS JOIN t0 x3",
+  "SELECT DISTINCT x1.id AS c0 FROM t1 x1 ASOF JOIN t2 x2 ON x1.b >= x2.id AND x1.id = x2.a CROSS JOIN t0 x3",
+  "SELECT x1.id AS c0 FROM t1 x1 ASOF JOIN t2 x2 ON x1.b >= x2.id AND x1.id = x2.a CROSS JOIN t0 x3",
+  "SELECT x1.id AS c0 FROM t1 x1 ASOF JOIN t1 x2 ON x1.b >= x2.id AND x1.id = x2.a CROSS JOIN t0 x3",
+  "SELECT x1.id AS c0 FROM t1 AS x1 ASOF JOIN t1 AS x2 ON x1.b >= x2.id AND x1.id = x2.a CROSS JOIN t0 AS x3",
+  "SELECT x1.id AS c0 FROM t1 AS x1 ASOF JOIN t1 AS x2 ON x1.b >= x2.id AND x1.id = x2.a"
+ ],
+ "sql": "SELECT x1.id AS c0 FROM t1 AS x1 ASOF JOIN t1 AS x2 ON x1.b >= x2.id AND x1.id = x2.a",
+ "choices": [],
+ "tables": {
+  "t0": {
+   "rows": [],
+   "keyed": false,
+   "churn": false
+  },
+  "t1": {
+   "rows": [
+    [
+     1,
+     1,
+     null,
+     ""
+    ]
+   ],
+   "keyed": false,
+   "churn": false
+  },
+  "t2": {
+   "rows": [],
+   "keyed": false,
+   "churn": false
+  }
+ }
+}

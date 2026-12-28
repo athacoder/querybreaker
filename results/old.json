@@ -1,0 +1,232 @@
+{
+ "versions": {
+  "duckdb": "1.1.1",
+  "sqlite": "3.49.1"
+ },
+ "done": {
+  "queries": 38662,
+  "duckdb": 36668,
+  "duckdb without optimizer": 36669,
+  "sqlite": 23643,
+  "disagreements": 16
+ },
+ "crashes": [],
+ "groups": [
+  {
+   "group": "duckdb: statistics_propagation",
+   "count": 9,
+   "best": {
+    "seed": 1017771,
+    "engine": "duckdb",
+    "kind": "wrong rows",
+    "how": "its optimizer changes the answer, and nobody else can say which is right",
+    "rules": [
+     "statistics_propagation"
+    ],
+    "shape": [
+     "JOIN"
+    ],
+    "results": {
+     "duckdb": [],
+     "duckdb without optimizer": [
+      [
+       6
+      ]
+     ],
+     "sqlite": "OperationalError: near \"ASOF\": syntax error"
+    },
+    "trail": [
+     "SELECT x2.s AS c0, COUNT(x1.id) AS c1, MAX(x2.b) AS c2 FROM t1 x1 ASOF JOIN t0 x2 ON x1.a > x2.id AND x1.b = x2.b GROUP BY x2.s",
+     "SELECT x2.s AS c0, COUNT(x1.id) AS c1, COUNT(*) AS c2 FROM t1 x1 ASOF JOIN t0 x2 ON x1.a > x2.id AND x1.b = x2.b GROUP BY x2.s",
+     "SELECT MIN(x1.s) AS c0, COUNT(*) AS c1, COUNT(*) AS c2 FROM t1 x1 ASOF JOIN t0 x2 ON x1.a > x2.id AND x1.b = x2.b",
+     "SELECT COUNT(*) AS c0, COUNT(*) AS c1, COUNT(*) AS c2 FROM t1 x1 ASOF JOIN t0 x2 ON x1.a > x2.id AND x1.b = x2.b",
+     "SELECT COUNT(*) AS c0 FROM t1 x1 ASOF JOIN t0 x2 ON x1.a > x2.id AND x1.b = x2.b",
+     "SELECT x1.id AS c0 FROM t1 x1 ASOF JOIN t0 x2 ON x1.a > x2.id AND x1.b = x2.b",
+     "SELECT x1.id AS c0 FROM t1 AS x1 ASOF JOIN t0 AS x2 ON x1.a > x2.id AND x1.b = x2.b"
+    ],
+    "sql": "SELECT x1.id AS c0 FROM t1 AS x1 ASOF JOIN t0 AS x2 ON x1.a > x2.id AND x1.b = x2.b",
+    "choices": [],
+    "tables": {
+     "t0": {
+      "rows": [
+       [
+        1,
+        0,
+        1,
+        ""
+       ]
+      ],
+      "keyed": false,
+      "churn": false
+     },
+     "t1": {
+      "rows": [
+       [
+        6,
+        null,
+        1,
+        ""
+       ]
+      ],
+      "keyed": false,
+      "churn": false
+     },
+     "t2": {
+      "rows": [],
+      "keyed": false,
+      "churn": false
+     }
+    }
+   }
+  },
+  {
+   "group": "duckdb: unused_columns+duplicate_groups",
+   "count": 2,
+   "best": {
+    "seed": 1028978,
+    "engine": "duckdb",
+    "kind": "wrong rows",
+    "how": "its optimizer changes the answer, and nobody else can say which is right",
+    "rules": [
+     "unused_columns",
+     "duplicate_groups"
+    ],
+    "shape": [
+     "GROUP BY",
+     "GROUPING SETS",
+     "JOIN",
+     "WITH"
+    ],
+    "results": {
+     "duckdb": [
+      [
+       0
+      ],
+      [
+       0
+      ],
+      [
+       null
+      ]
+     ],
+     "duckdb without optimizer": [
+      [
+       0
+      ],
+      [
+       null
+      ],
+      [
+       null
+      ]
+     ],
+     "sqlite": "OperationalError: near \"SETS\": syntax error"
+    },
+    "trail": [
+     "WITH w0 AS (SELECT DISTINCT x1.b AS c0 FROM t2 x1) SELECT * FROM (SELECT * FROM (SELECT x3.a AS c0, x2.c0 AS c1, COUNT(*) FILTER (WHERE x3.id <= x3.id) AS c2 FROM w0 x2 JOIN t2 x3 ON x2.c0 = x3.a GROUP BY GROUPING SETS ((x3.a, x2.c0), (x3.a), ())) u1 UNION SELECT * FROM (SELECT COUNT(*) AS c0, x4.c0 AS c1, x12.c0 AS c2 FROM (SELECT * FROM (SELECT x9.c0 AS c0 FROM (SELECT x6.s AS c0 FROM t2 x6 FULL JOIN t1 x7 ON x6.b = x7.id RIGHT JOIN w0 x8 ON x7.id = x8.c0) x5 FULL JOIN (SELECT x11.id AS c0 FROM t2 x10 FULL JOIN t0 x11 ON x10.a = x11.id) x9 ON x5.c0 NOT IN ('b', 'b', '') GROUP BY x9.c0) u3 ORDER BY 1 DESC NULLS FIRST LIMIT 1) x4 RIGHT JOIN (SELECT x13.a AS c0 FROM t1 x13) x12 ON x4.c0 = x12.c0 GROUP BY x4.c0, x12.c0) u2) u3 ORDER BY 1 DESC NULLS FIRST, 2 DESC NULLS LAST, 3 ASC NULLS FIRST LIMIT 3",
+     "WITH w0 AS (SELECT DISTINCT x1.b AS c0 FROM t2 x1) SELECT * FROM (SELECT x3.a AS c0, x2.c0 AS c1, COUNT(*) FILTER (WHERE x3.id <= x3.id) AS c2 FROM w0 x2 JOIN t2 x3 ON x2.c0 = x3.a GROUP BY GROUPING SETS ((x3.a, x2.c0), (x3.a), ())) u1 UNION SELECT * FROM (SELECT COUNT(*) AS c0, COUNT(*) AS c1, COUNT(*) AS c2 FROM (SELECT x7.s AS c0 FROM (SELECT x6.id AS c0, MIN(x6.id) AS c1, COUNT(x6.id) AS c2 FROM t2 x6 GROUP BY x6.id) x5 LEFT JOIN t1 x7 ON x5.c0 = x7.b JOIN (SELECT x9.b AS c0, COUNT(x9.a) AS c1 FROM t0 x9 JOIN t2 x10 ON x9.a = x10.b GROUP BY x9.b) x8 ON x5.c1 = x8.c0) x4) u2",
+     "WITH w0 AS (SELECT DISTINCT x1.b AS c0 FROM t2 x1) SELECT * FROM (SELECT x3.a AS c0, x2.c0 AS c1, COUNT(*) FILTER (WHERE x3.id <= x3.id) AS c2 FROM w0 x2 JOIN t2 x3 ON x2.c0 = x3.a GROUP BY GROUPING SETS ((x3.a, x2.c0), (x3.a), ())) u1 UNION SELECT * FROM (SELECT x4.c0 AS c0, x4.c0 AS c1, x4.c0 AS c2 FROM (SELECT x5.id AS c0, MIN(x5.id) AS c1, COUNT(x5.id) AS c2 FROM t2 x5 GROUP BY x5.id) x4 LEFT JOIN t1 x6 ON x4.c0 = x6.b JOIN (SELECT COUNT(*) AS c0, x8.id AS c1 FROM t0 x8 FULL JOIN t0 x9 ON x8.b = x9.b GROUP BY x8.id) x7 ON x4.c1 = x7.c0) u2",
+     "WITH w0 AS (SELECT DISTINCT x1.b AS c0 FROM t2 x1) SELECT * FROM (SELECT x3.a AS c0, x2.c0 AS c1, COUNT(*) FILTER (WHERE x3.id <= x3.id) AS c2 FROM w0 x2 JOIN t2 x3 ON x2.c0 = x3.a GROUP BY GROUPING SETS ((x3.a, x2.c0), (x3.a), ())) u1 UNION SELECT * FROM (SELECT COUNT(*) AS c0, x4.id AS c1, x4.a AS c2 FROM t0 x4 FULL JOIN t0 x5 ON x4.b = x5.b GROUP BY x4.id, x4.a) u2",
+     "WITH w0 AS (SELECT DISTINCT x1.b AS c0 FROM t2 x1) SELECT * FROM (SELECT x3.a AS c0, x2.c0 AS c1, COUNT(*) FILTER (WHERE x3.id <= x3.id) AS c2 FROM w0 x2 JOIN t2 x3 ON x2.c0 = x3.a GROUP BY GROUPING SETS ((x3.a, x2.c0), (x3.a), ())) u1 UNION SELECT * FROM (SELECT x4.id AS c0, x4.id AS c1, x4.id AS c2 FROM t0 x4) u2",
+     "WITH w0 AS (SELECT DISTINCT x1.b AS c0 FROM t2 x1) SELECT * FROM (SELECT x3.a AS c0, x2.c0 AS c1, COUNT(*) FILTER (WHERE x2.c0 = x2.c0) AS c2 FROM w0 x2 JOIN t2 x3 ON x2.c0 = x3.a GROUP BY GROUPING SETS ((x3.a, x2.c0), (x3.a), ())) u1 UNION SELECT * FROM (SELECT x4.id AS c0, x4.id AS c1, x4.id AS c2 FROM t0 x4) u2",
+     "WITH w0 AS (SELECT DISTINCT x1.b AS c0 FROM t2 x1) SELECT x3.a AS c0, x2.c0 AS c1, COUNT(*) FILTER (WHERE x2.c0 = x2.c0) AS c2 FROM w0 x2 JOIN t2 x3 ON x2.c0 = x3.a GROUP BY GROUPING SETS ((x3.a, x2.c0), (x3.a), ())",
+     "WITH w0 AS (SELECT x1.b AS c0 FROM t2 x1) SELECT x3.a AS c0, x2.c0 AS c1, COUNT(*) FILTER (WHERE x2.c0 = x2.c0) AS c2 FROM w0 x2 JOIN t2 x3 ON x2.c0 = x3.a GROUP BY GROUPING SETS ((x3.a, x2.c0), (x3.a), ())",
+     "WITH w0 AS (SELECT x1.a AS c0 FROM t2 x1) SELECT x3.a AS c0, x2.c0 AS c1, COUNT(*) FILTER (WHERE x2.c0 = x2.c0) AS c2 FROM w0 x2 JOIN t2 x3 ON x2.c0 = x3.a GROUP BY GROUPING SETS ((x3.a, x2.c0), (x3.a), ())",
+     "WITH w0 AS (SELECT x1.a AS c0 FROM t2 AS x1) SELECT x3.a AS c0, x2.c0 AS c1, COUNT(*) FILTER(WHERE x2.c0 = x2.c0) AS c2 FROM w0 AS x2 JOIN t2 AS x3 ON x2.c0 = x3.a GROUP BY GROUPING SETS ((x3.a, x2.c0), (x3.a), ())",
+     "WITH w0 AS (SELECT x1.a AS c0 FROM t2 AS x1) SELECT x2.c0 AS c1, COUNT(*) FILTER(WHERE x2.c0 = x2.c0) AS c2 FROM w0 AS x2 JOIN t2 AS x3 ON x2.c0 = x3.a GROUP BY GROUPING SETS ((x3.a, x2.c0), (x3.a), ())",
+     "WITH w0 AS (SELECT x1.a AS c0 FROM t2 AS x1) SELECT x2.c0 AS c1 FROM w0 AS x2 JOIN t2 AS x3 ON x2.c0 = x3.a GROUP BY GROUPING SETS ((x3.a, x2.c0), (x3.a), ())",
+     "WITH w0 AS (SELECT x1.a AS c0 FROM t2 AS x1) SELECT x2.c0 AS c1 FROM w0 AS x2 JOIN t2 AS x3 ON x2.c0 = x3.a GROUP BY GROUPING SETS ((x2.c0), (x3.a), ())"
+    ],
+    "sql": "WITH w0 AS (SELECT x1.a AS c0 FROM t2 AS x1) SELECT x2.c0 AS c1 FROM w0 AS x2 JOIN t2 AS x3 ON x2.c0 = x3.a GROUP BY GROUPING SETS ((x2.c0), (x3.a), ())",
+    "choices": [],
+    "tables": {
+     "t0": {
+      "rows": [],
+      "keyed": false,
+      "churn": false
+     },
+     "t1": {
+      "rows": [],
+      "keyed": false,
+      "churn": false
+     },
+     "t2": {
+      "rows": [
+       [
+        7,
+        0,
+        0,
+        ""
+       ]
+      ],
+      "keyed": false,
+      "churn": false
+     }
+    }
+   }
+  },
+  {
+   "group": "duckdb: InternalException: INTERNAL Error: Failed to bind column reference \"a\" [7.0] (bindings: {#[10.0]})",
+   "count": 1,
+   "best": {
+    "seed": 1031206,
+    "engine": "duckdb",
+    "kind": "internal error",
+    "how": "an internal check failed",
+    "rules": [],
+    "shape": [
+     "CROSS JOIN",
+     "DISTINCT FROM",
+     "JOIN",
+     "RIGHT JOIN"
+    ],
+    "results": {
+     "duckdb": "InternalException: INTERNAL Error: Failed to bind column reference \"a\" [7.0] (bindings: {#[10.0]})\nThis error signals an assertion failure within DuckDB. This usually occurs due to unexpected conditions or errors in the program's logic.\nFor more information, see https://duckdb.org/docs/dev/internal_errors",
+     "duckdb without optimizer": [],
+     "sqlite": "OperationalError: near \"SELECT\": syntax error"
+    },
+    "trail": [
+     "SELECT * FROM (SELECT * FROM (SELECT (SELECT SUM(DISTINCT x3.id) FROM t0 x2 LEFT JOIN t0 x3 ON x2.b = x3.a AND 'a' IS NULL WHERE x3.a BETWEEN (x3.id * 0) AND COALESCE(x1.a, 3)) AS c0, (SELECT COUNT(x4.b) FROM t1 x4 CROSS JOIN LATERAL (SELECT COALESCE(x6.b, -1) AS c0 FROM t0 x6 RIGHT JOIN t1 x7 ON x6.id = x7.b JOIN t2 x8 ON x6.b = x8.a AND (x7.id - -1) IN (-1, -1) WHERE COALESCE(x8.b, 0) IS NOT DISTINCT FROM x4.a) x5 RIGHT JOIN t1 x9 ON x4.b = x9.id) AS c1 FROM t0 x1) u1 UNION ALL SELECT * FROM (SELECT DISTINCT (SELECT MIN(x13.b) FILTER (WHERE COALESCE(x13.s, 'a') IS NOT NULL) FROM t0 x13 WHERE x13.b IN (SELECT 2 FROM t0 x14 WHERE x14.b IS NULL)) AS c0, (SELECT COUNT(x16.b) FROM (SELECT * FROM (SELECT MAX(x11.a) OVER (PARTITION BY x11.id) AS c0, x11.s AS c1 FROM t0 x11 RIGHT JOIN t1 x12 ON x11.b = x12.id) u3 ORDER BY 1 ASC NULLS FIRST, 2 ASC NULLS LAST LIMIT 3) x15 RIGHT JOIN t0 x16 ON x15.c0 = x16.a RIGHT JOIN (SELECT * FROM (SELECT MAX(x11.a) OVER (PARTITION BY x11.id) AS c0, x11.s AS c1 FROM t0 x11 RIGHT JOIN t1 x12 ON x11.b = x12.id) u3 ORDER BY 1 ASC NULLS FIRST, 2 ASC NULLS LAST LIMIT 3) x17 ON x16.id = x17.c0) AS c1 FROM (SELECT * FROM (SELECT MAX(x11.a) OVER (PARTITION BY x11.id) AS c0, x11.s AS c1 FROM t0 x11 RIGHT JOIN t1 x12 ON x11.b = x12.id) u3 ORDER BY 1 ASC NULLS FIRST, 2 ASC NULLS LAST LIMIT 3) x10) u2) u3 ORDER BY 1 ASC NULLS LAST, 2 ASC NULLS LAST LIMIT 1 OFFSET 1",
+     "SELECT * FROM (SELECT (SELECT SUM(DISTINCT x3.id) FROM t0 x2 LEFT JOIN t0 x3 ON x2.b = x3.a AND 'a' IS NULL WHERE x3.a BETWEEN (x3.id * 0) AND COALESCE(x1.a, 3)) AS c0, (SELECT COUNT(x4.b) FROM t1 x4 CROSS JOIN LATERAL (SELECT COALESCE(x6.b, -1) AS c0 FROM t0 x6 RIGHT JOIN t1 x7 ON x6.id = x7.b JOIN t2 x8 ON x6.b = x8.a AND (x7.id - -1) IN (-1, -1) WHERE COALESCE(x8.b, 0) IS NOT DISTINCT FROM x4.a) x5 RIGHT JOIN t1 x9 ON x4.b = x9.id) AS c1 FROM t0 x1) u1 UNION ALL SELECT * FROM (SELECT MAX(x10.a) OVER (PARTITION BY x10.id) AS c0, RANK() OVER (ORDER BY x10.b DESC NULLS FIRST) AS c1 FROM t0 x10 RIGHT JOIN t1 x11 ON x10.b = x11.id) u2",
+     "SELECT * FROM (SELECT (x1.id * 0) AS c0, (SELECT COUNT(x2.b) FROM t1 x2 CROSS JOIN LATERAL (SELECT COALESCE(x4.b, -1) AS c0 FROM t0 x4 RIGHT JOIN t1 x5 ON x4.id = x5.b JOIN t2 x6 ON x4.b = x6.a AND (x5.id - -1) IN (-1, -1) WHERE COALESCE(x6.b, 0) IS NOT DISTINCT FROM x2.a) x3 RIGHT JOIN t1 x7 ON x2.b = x7.id) AS c1 FROM t0 x1) u1 UNION ALL SELECT * FROM (SELECT MAX(x8.a) OVER (PARTITION BY x8.id) AS c0, RANK() OVER (ORDER BY x8.b DESC NULLS FIRST) AS c1 FROM t0 x8 RIGHT JOIN t1 x9 ON x8.b = x9.id) u2",
+     "SELECT * FROM (SELECT (x1.id * 0) AS c0, (SELECT COUNT(x2.b) FROM t1 x2 CROSS JOIN LATERAL (SELECT COALESCE(x4.b, -1) AS c0 FROM t0 x4 RIGHT JOIN t1 x5 ON x4.id = x5.b JOIN t2 x6 ON x4.b = x6.a AND (x5.id - -1) IN (-1, -1) WHERE COALESCE(x6.b, 0) IS NOT DISTINCT FROM x2.a) x3 RIGHT JOIN t1 x7 ON x2.b = x7.id) AS c1 FROM t0 x1) u1 UNION ALL SELECT * FROM (SELECT x8.id AS c0, x8.id AS c1 FROM t0 x8) u2",
+     "SELECT (SELECT COUNT(x2.b) FROM t1 x2 CROSS JOIN LATERAL (SELECT COALESCE(x4.b, -1) AS c0 FROM t0 x4 RIGHT JOIN t1 x5 ON x4.id = x5.b JOIN t2 x6 ON x4.b = x6.a AND (x5.id - -1) IN (-1, -1) WHERE COALESCE(x6.b, 0) IS NOT DISTINCT FROM x2.a) x3 RIGHT JOIN t1 x7 ON x2.b = x7.id) AS c0, (x1.id * 0) AS c1 FROM t0 x1",
+     "SELECT (SELECT COUNT(x2.b) FROM t1 x2 CROSS JOIN LATERAL (SELECT COALESCE(x4.b, -1) AS c0 FROM t0 x4 RIGHT JOIN t1 x5 ON x4.id = x5.b JOIN t2 x6 ON x4.b = x6.a AND (x5.id - -1) IN (-1, -1) WHERE COALESCE(x6.b, 0) IS NOT DISTINCT FROM x2.a) x3 RIGHT JOIN t1 x7 ON x2.b = x7.id) AS c0, x1.id AS c1 FROM t0 x1",
+     "SELECT (SELECT COUNT(x2.b) FROM t1 x2 CROSS JOIN LATERAL (SELECT COALESCE(x4.b, -1) AS c0 FROM t0 x4 RIGHT JOIN t0 x5 ON x4.id = x5.b JOIN t2 x6 ON x4.b = x6.a AND (x5.id - -1) IN (-1, -1) WHERE COALESCE(x6.b, 0) IS NOT DISTINCT FROM x2.a) x3 RIGHT JOIN t1 x7 ON x2.b = x7.id) AS c0, x1.id AS c1 FROM t0 x1",
+     "SELECT (SELECT COUNT(*) FROM t1 x2 CROSS JOIN LATERAL (SELECT COALESCE(x4.b, -1) AS c0 FROM t0 x4 RIGHT JOIN t0 x5 ON x4.id = x5.b JOIN t2 x6 ON x4.b = x6.a AND (x5.id - -1) IN (-1, -1) WHERE COALESCE(x6.b, 0) IS NOT DISTINCT FROM x2.a) x3 RIGHT JOIN t1 x7 ON x2.b = x7.b) AS c0, x1.id AS c1 FROM t0 x1",
+     "SELECT (SELECT COUNT(*) FROM t1 x2 CROSS JOIN LATERAL (SELECT COALESCE(x4.b, -1) AS c0 FROM t0 x4 RIGHT JOIN t0 x5 ON x4.id = x5.b JOIN t2 x6 ON x4.b = x6.a AND (x4.b + -1) <= x5.a WHERE COALESCE(x6.b, 0) IS NOT DISTINCT FROM x2.a) x3 RIGHT JOIN t1 x7 ON x2.b = x7.b) AS c0, x1.id AS c1 FROM t0 x1",
+     "SELECT (SELECT COUNT(*) FROM t1 x2 CROSS JOIN LATERAL (SELECT COALESCE(x4.b, -1) AS c0 FROM t0 x4 RIGHT JOIN t0 x5 ON x4.id = x5.b JOIN t2 x6 ON x4.b = x6.a AND x5.a <= x5.a WHERE COALESCE(x6.b, 0) IS NOT DISTINCT FROM x2.a) x3 RIGHT JOIN t1 x7 ON x2.b = x7.b) AS c0, x1.id AS c1 FROM t0 x1",
+     "SELECT (SELECT COUNT(*) FROM t1 x2 CROSS JOIN LATERAL (SELECT COALESCE(x4.b, -1) AS c0 FROM t0 x4 RIGHT JOIN t0 x5 ON x4.id = x5.b JOIN t2 x6 ON x4.b = x6.a AND x5.a <= x5.a WHERE COALESCE(x6.b, 0) IS NOT DISTINCT FROM x2.a) x3 RIGHT JOIN t1 x7 ON x2.b = x7.b) AS c0 FROM t0 x1",
+     "SELECT (SELECT COUNT(*) FROM t1 x2 CROSS JOIN LATERAL (SELECT x5.a AS c0 FROM t0 x4 RIGHT JOIN t0 x5 ON x4.id = x5.b JOIN t2 x6 ON x4.b = x6.a AND x5.a <= x5.b WHERE COALESCE(x6.b, 0) IS NOT DISTINCT FROM x2.a) x3 RIGHT JOIN t1 x7 ON x2.b = x7.b) AS c0 FROM t0 x1",
+     "SELECT (SELECT COUNT(*) FROM t1 AS x2 CROSS JOIN LATERAL (SELECT x5.a AS c0 FROM t0 AS x4 RIGHT JOIN t0 AS x5 ON x4.id = x5.b JOIN t2 AS x6 ON x4.b = x6.a AND x5.a <= x5.b WHERE COALESCE(x6.b, 0) IS NOT DISTINCT FROM x2.a) AS x3 RIGHT JOIN t1 AS x7 ON x2.b = x7.b) AS c0 FROM t0 AS x1",
+     "SELECT (SELECT 1 FROM t1 AS x2 CROSS JOIN LATERAL (SELECT x5.a AS c0 FROM t0 AS x4 RIGHT JOIN t0 AS x5 ON x4.id = x5.b JOIN t2 AS x6 ON x4.b = x6.a AND x5.a <= x5.b WHERE COALESCE(x6.b, 0) IS NOT DISTINCT FROM x2.a) AS x3 RIGHT JOIN t1 AS x7 ON x2.b = x7.b) AS c0 FROM t0 AS x1",
+     "SELECT (SELECT 1 FROM t1 AS x2 CROSS JOIN LATERAL (SELECT x5.a AS c0 FROM t0 AS x4 RIGHT JOIN t0 AS x5 ON x4.id = x5.b JOIN t2 AS x6 ON x4.b = x6.a AND x5.a <= x5.b WHERE COALESCE(x6.b, 0) IS NOT DISTINCT FROM x2.a) AS x3 RIGHT JOIN t1 AS x7 ON TRUE) AS c0 FROM t0 AS x1",
+     "SELECT (SELECT 1 FROM t1 AS x2 CROSS JOIN LATERAL (SELECT x5.a AS c0 FROM t0 AS x4 JOIN t0 AS x5 ON x4.id = x5.b JOIN t2 AS x6 ON x4.b = x6.a AND x5.a <= x5.b WHERE COALESCE(x6.b, 0) IS NOT DISTINCT FROM x2.a) AS x3 RIGHT JOIN t1 AS x7 ON TRUE) AS c0 FROM t0 AS x1",
+     "SELECT (SELECT 1 FROM t1 AS x2 CROSS JOIN LATERAL (SELECT x5.a AS c0 FROM t0 AS x4 JOIN t0 AS x5 ON TRUE JOIN t2 AS x6 ON x4.b = x6.a AND x5.a <= x5.b WHERE COALESCE(x6.b, 0) IS NOT DISTINCT FROM x2.a) AS x3 RIGHT JOIN t1 AS x7 ON TRUE) AS c0 FROM t0 AS x1",
+     "SELECT (SELECT 1 FROM t1 AS x2 CROSS JOIN LATERAL (SELECT x5.a AS c0 FROM t0 AS x4 JOIN t0 AS x5 ON TRUE JOIN t2 AS x6 ON x4.b = x6.a WHERE COALESCE(x6.b, 0) IS NOT DISTINCT FROM x2.a) AS x3 RIGHT JOIN t1 AS x7 ON TRUE) AS c0 FROM t0 AS x1",
+     "SELECT (SELECT 1 FROM t1 AS x2 CROSS JOIN LATERAL (SELECT x5.a AS c0 FROM t0 AS x4 JOIN t0 AS x5 ON TRUE JOIN t2 AS x6 ON TRUE WHERE COALESCE(x6.b, 0) IS NOT DISTINCT FROM x2.a) AS x3 RIGHT JOIN t1 AS x7 ON TRUE) AS c0 FROM t0 AS x1",
+     "SELECT (SELECT 1 FROM t1 AS x2 CROSS JOIN LATERAL (SELECT x5.a AS c0 FROM t0 AS x4 JOIN t0 AS x5 ON TRUE JOIN t2 AS x6 ON TRUE WHERE x6.b IS NOT DISTINCT FROM x2.a) AS x3 RIGHT JOIN t1 AS x7 ON TRUE) AS c0 FROM t0 AS x1"
+    ],
+    "sql": "SELECT (SELECT 1 FROM t1 AS x2 CROSS JOIN LATERAL (SELECT x5.a AS c0 FROM t0 AS x4 JOIN t0 AS x5 ON TRUE JOIN t2 AS x6 ON TRUE WHERE x6.b IS NOT DISTINCT FROM x2.a) AS x3 RIGHT JOIN t1 AS x7 ON TRUE) AS c0 FROM t0 AS x1",
+    "choices": [],
+    "tables": {
+     "t0": {
+      "rows": [],
+      "keyed": false,
+      "churn": false
+     },
+     "t1": {
+      "rows": [],
+      "keyed": false,
+      "churn": false
+     },
+     "t2": {
+      "rows": [],
+      "keyed": false,
+      "churn": false
+     }
+    }
+   }
+  }
+ ]
+}

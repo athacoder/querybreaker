@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "querybreaker"
+version = "0.1.0"
+description = "Finds SQL queries that make DuckDB and DataFusion return wrong answers"
+requires-python = ">=3.11"
+dependencies = ["duckdb>=1.1", "sqlglot>=27", "typer>=0.12"]
+
+[project.optional-dependencies]
+fusion = ["datafusion>=50"]
+dev = ["pytest>=8", "pytest-xdist", "ruff>=0.8"]
+
+[project.scripts]
+querybreaker = "querybreaker.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

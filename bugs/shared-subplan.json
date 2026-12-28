@@ -1,0 +1,115 @@
+{
+ "wrong": "duckdb",
+ "by_hand": false,
+ "name": "shared-subplan",
+ "title": "Two similar subqueries get one shared answer",
+ "url": "https://github.com/duckdb/duckdb/issues/28432",
+ "status": "Open, with a fix proposed. Still wrong in the nightly build tested here.",
+ "cause": "A pass that computes repeated parts of a query once mixes up two copies of the same table, so one subquery reads the other's columns.",
+ "versions": {
+  "duckdb": "2.1.0.dev2612211253",
+  "sqlite": "3.49.1",
+  "datafusion": "56.0.0"
+ },
+ "seed": 9009250,
+ "engine": "duckdb",
+ "kind": "wrong rows",
+ "how": "its optimizer changes the answer",
+ "rules": [
+  "unused_columns",
+  "column_lifetime",
+  "common_subplan"
+ ],
+ "shape": [
+  "CROSS JOIN",
+  "GROUP BY",
+  "LEFT JOIN"
+ ],
+ "results": {
+  "duckdb": [
+   [
+    1
+   ]
+  ],
+  "duckdb without optimizer": [
+   [
+    2
+   ]
+  ],
+  "sqlite": [
+   [
+    2
+   ]
+  ],
+  "datafusion": [
+   [
+    2
+   ]
+  ]
+ },
+ "trail": [
+  "SELECT * FROM (SELECT DISTINCT (SELECT COUNT(*) FROM (SELECT MAX(x6.id) AS c0, x4.a AS c1, x5.s AS c2 FROM t2 x4 LEFT JOIN t2 x5 ON x4.id = x5.a CROSS JOIN t2 x6 GROUP BY x4.a, x5.s) x9) AS c0, x7.b AS c1 FROM (SELECT * FROM (SELECT CASE WHEN 'a' > x2.s THEN x2.b ELSE x2.id END AS c0 FROM t1 x2) u1 INTERSECT SELECT * FROM (SELECT (x3.c1 - 3) AS c0 FROM (SELECT MAX(x6.id) AS c0, x4.a AS c1, x5.s AS c2 FROM t2 x4 LEFT JOIN t2 x5 ON x4.id = x5.a CROSS JOIN t2 x6 GROUP BY x4.a, x5.s) x3 WHERE NOT (COALESCE(x3.c0, -1) BETWEEN (x3.c0 + 2) AND x3.c0)) u2) x1 FULL JOIN t2 x7 ON x1.c0 = x7.a LEFT JOIN t1 x8 ON x7.id = x8.b AND x8.a = (x1.c0 - 0)) u3 ORDER BY 1 DESC NULLS FIRST, 2 DESC NULLS LAST LIMIT 4",
+  "SELECT * FROM (SELECT DISTINCT (SELECT COUNT(*) FROM (SELECT MAX(x6.id) AS c0, x4.a AS c1, x5.s AS c2 FROM t2 x4 LEFT JOIN t2 x5 ON x4.id = x5.a CROSS JOIN t2 x6 GROUP BY x4.a, x5.s) x9) AS c0, x7.b AS c1 FROM (SELECT * FROM (SELECT CASE WHEN 'a' > x2.s THEN x2.b ELSE x2.id END AS c0 FROM t1 x2) u1 INTERSECT SELECT * FROM (SELECT (x3.c1 - 3) AS c0 FROM (SELECT MAX(x6.id) AS c0, x4.a AS c1, x5.s AS c2 FROM t2 x4 LEFT JOIN t2 x5 ON x4.id = x5.a CROSS JOIN t2 x6 GROUP BY x4.a, x5.s) x3 WHERE COALESCE(x3.c0, -1) BETWEEN (x3.c0 + 2) AND x3.c0) u2) x1 FULL JOIN t2 x7 ON x1.c0 = x7.a LEFT JOIN t1 x8 ON x7.id = x8.b AND x8.a = (x1.c0 - 0)) u3 ORDER BY 1 DESC NULLS FIRST, 2 DESC NULLS LAST LIMIT 4",
+  "SELECT * FROM (SELECT DISTINCT (SELECT COUNT(*) FROM (SELECT MAX(x6.id) AS c0, x4.a AS c1, x5.s AS c2 FROM t2 x4 LEFT JOIN t2 x5 ON x4.id = x5.a CROSS JOIN t2 x6 GROUP BY x4.a, x5.s) x9) AS c0, x7.b AS c1 FROM (SELECT * FROM (SELECT x2.b AS c0 FROM t1 x2) u1 INTERSECT SELECT * FROM (SELECT (x3.c1 - 3) AS c0 FROM (SELECT MAX(x6.id) AS c0, x4.a AS c1, x5.s AS c2 FROM t2 x4 LEFT JOIN t2 x5 ON x4.id = x5.a CROSS JOIN t2 x6 GROUP BY x4.a, x5.s) x3 WHERE COALESCE(x3.c0, -1) BETWEEN (x3.c0 + 2) AND x3.c0) u2) x1 FULL JOIN t2 x7 ON x1.c0 = x7.a LEFT JOIN t1 x8 ON x7.id = x8.b AND x8.a = (x1.c0 - 0)) u3 ORDER BY 1 DESC NULLS FIRST, 2 DESC NULLS LAST LIMIT 4",
+  "SELECT * FROM (SELECT DISTINCT x1.c0 AS c0, (SELECT COUNT(*) FROM (SELECT MAX(x6.id) AS c0, x4.a AS c1, x5.s AS c2 FROM t2 x4 LEFT JOIN t2 x5 ON x4.id = x5.a CROSS JOIN t2 x6 GROUP BY x4.a, x5.s) x9) AS c1 FROM (SELECT * FROM (SELECT x2.b AS c0 FROM t1 x2) u1 INTERSECT SELECT * FROM (SELECT (x3.c1 - 3) AS c0 FROM (SELECT MAX(x6.id) AS c0, x4.a AS c1, x5.s AS c2 FROM t2 x4 LEFT JOIN t2 x5 ON x4.id = x5.a CROSS JOIN t2 x6 GROUP BY x4.a, x5.s) x3 WHERE COALESCE(x3.c0, -1) BETWEEN (x3.c0 + 2) AND x3.c0) u2) x1 FULL JOIN t2 x7 ON x1.c0 = x7.a LEFT JOIN t1 x8 ON x7.id = x8.b AND x1.c0 = x1.c0) u3 ORDER BY 1 ASC NULLS LAST, 2 DESC NULLS FIRST LIMIT 2",
+  "SELECT * FROM (SELECT DISTINCT x1.c0 AS c0, (SELECT COUNT(*) FROM (SELECT MAX(x6.id) AS c0, x4.a AS c1, x5.s AS c2 FROM t2 x4 LEFT JOIN t2 x5 ON x4.id = x5.a CROSS JOIN t2 x6 GROUP BY x4.a, x5.s) x9) AS c1 FROM (SELECT * FROM (SELECT x2.b AS c0 FROM t0 x2) u1 INTERSECT SELECT * FROM (SELECT (x3.c1 - 3) AS c0 FROM (SELECT MAX(x6.id) AS c0, x4.a AS c1, x5.s AS c2 FROM t2 x4 LEFT JOIN t2 x5 ON x4.id = x5.a CROSS JOIN t2 x6 GROUP BY x4.a, x5.s) x3 WHERE COALESCE(x3.c0, -1) BETWEEN (x3.c0 + 2) AND x3.c0) u2) x1 FULL JOIN t2 x7 ON x1.c0 = x7.a LEFT JOIN t1 x8 ON x7.id = x8.b AND x1.c0 = x1.c0) u3 ORDER BY 1 ASC NULLS LAST, 2 DESC NULLS FIRST LIMIT 2",
+  "SELECT * FROM (SELECT DISTINCT x1.c0 AS c0, (SELECT COUNT(*) FROM (SELECT MAX(x6.id) AS c0, x4.a AS c1, x5.s AS c2 FROM t2 x4 LEFT JOIN t2 x5 ON x4.id = x5.a CROSS JOIN t2 x6 GROUP BY x4.a, x5.s) x9) AS c1 FROM (SELECT * FROM (SELECT x2.b AS c0 FROM t0 x2) u1 INTERSECT SELECT * FROM (SELECT (x3.c1 - 3) AS c0 FROM (SELECT MAX(x6.id) AS c0, x4.a AS c1, x5.s AS c2 FROM t2 x4 LEFT JOIN t2 x5 ON x4.id = x5.a CROSS JOIN t2 x6 GROUP BY x4.a, x5.s) x3 WHERE COALESCE(x3.c0, -1) BETWEEN (x3.c0 + 2) AND x3.c0) u2) x1 FULL JOIN t2 x7 ON x1.c0 = x7.a LEFT JOIN t0 x8 ON x7.id = x8.b AND x1.c0 = x1.c0) u3 ORDER BY 1 ASC NULLS LAST, 2 DESC NULLS FIRST LIMIT 2",
+  "SELECT DISTINCT (SELECT COUNT(*) FROM (SELECT MAX(x6.id) AS c0, x4.a AS c1, x5.s AS c2 FROM t2 x4 LEFT JOIN t2 x5 ON x4.id = x5.a CROSS JOIN t2 x6 GROUP BY x4.a, x5.s) x9) AS c0, x7.b AS c1 FROM (SELECT * FROM (SELECT x2.b AS c0 FROM t0 x2) u1 INTERSECT SELECT * FROM (SELECT (x3.c1 - 3) AS c0 FROM (SELECT MAX(x6.id) AS c0, x4.a AS c1, x5.s AS c2 FROM t2 x4 LEFT JOIN t2 x5 ON x4.id = x5.a CROSS JOIN t2 x6 GROUP BY x4.a, x5.s) x3 WHERE COALESCE(x3.c0, -1) BETWEEN (x3.c0 + 2) AND x3.c0) u2) x1 FULL JOIN t2 x7 ON x1.c0 = x7.a LEFT JOIN t0 x8 ON x7.id = x8.b AND x1.c0 = x1.c0",
+  "SELECT DISTINCT (SELECT COUNT(*) FROM (SELECT MAX(x6.id) AS c0, x4.a AS c1, x5.s AS c2 FROM t2 x4 LEFT JOIN t2 x5 ON x4.id = x5.a CROSS JOIN t2 x6 GROUP BY x4.a, x5.s) x9) AS c0, x7.b AS c1 FROM (SELECT * FROM (SELECT x2.b AS c0 FROM t0 x2) u1 INTERSECT SELECT * FROM (SELECT (x3.c1 - 3) AS c0 FROM (SELECT MAX(x6.id) AS c0, x4.a AS c1, x5.s AS c2 FROM t2 x4 LEFT JOIN t2 x5 ON x4.id = x5.a CROSS JOIN t2 x6 GROUP BY x4.a, x5.s) x3 WHERE COALESCE(x3.c0, 0) BETWEEN x3.c0 AND x3.c0) u2) x1 FULL JOIN t2 x7 ON x1.c0 = x7.a LEFT JOIN t0 x8 ON x7.id = x8.b AND x1.c0 = x1.c0",
+  "SELECT DISTINCT (SELECT COUNT(*) FROM (SELECT MAX(x6.id) AS c0, x4.a AS c1, x5.s AS c2 FROM t2 x4 LEFT JOIN t2 x5 ON x4.id = x5.a CROSS JOIN t2 x6 GROUP BY x4.a, x5.s) x9) AS c0, x7.b AS c1 FROM (SELECT * FROM (SELECT x2.b AS c0 FROM t0 x2) u1 INTERSECT SELECT * FROM (SELECT x3.c1 AS c0 FROM (SELECT MAX(x6.id) AS c0, x4.a AS c1, x5.s AS c2 FROM t2 x4 LEFT JOIN t2 x5 ON x4.id = x5.a CROSS JOIN t2 x6 GROUP BY x4.a, x5.s) x3 WHERE COALESCE(x3.c0, 0) BETWEEN x3.c0 AND x3.c0) u2) x1 FULL JOIN t2 x7 ON x1.c0 = x7.a LEFT JOIN t0 x8 ON x7.id = x8.b AND x1.c0 = x1.c0",
+  "SELECT DISTINCT (SELECT COUNT(*) FROM (SELECT MAX(x6.id) AS c0, x4.a AS c1, x5.s AS c2 FROM t2 x4 LEFT JOIN t2 x5 ON x4.id = x5.a CROSS JOIN t2 x6 GROUP BY x4.a, x5.s) x9) AS c0, x7.b AS c1 FROM (SELECT * FROM (SELECT x2.b AS c0 FROM t0 x2) u1 INTERSECT SELECT * FROM (SELECT x3.c0 AS c0 FROM (SELECT MAX(x6.id) AS c0, x4.a AS c1, x5.s AS c2 FROM t2 x4 LEFT JOIN t2 x5 ON x4.id = x5.a CROSS JOIN t2 x6 GROUP BY x4.a, x5.s) x3 WHERE COALESCE(x3.c0, 0) BETWEEN x3.c0 AND x3.c0) u2) x1 FULL JOIN t2 x7 ON x1.c0 = x7.a LEFT JOIN t0 x8 ON x7.id = x8.b AND x1.c0 = x1.c0",
+  "SELECT DISTINCT (SELECT COUNT(*) FROM (SELECT MAX(x6.id) AS c0, x4.a AS c1, x5.s AS c2 FROM t2 x4 LEFT JOIN t2 x5 ON x4.id = x5.a CROSS JOIN t2 x6 GROUP BY x4.a, x5.s) x9) AS c0, x7.b AS c1 FROM (SELECT * FROM (SELECT x2.b AS c0 FROM t0 x2) u1 INTERSECT SELECT * FROM (SELECT x3.c0 AS c0 FROM (SELECT MAX(x6.id) AS c0, x4.a AS c1, x5.s AS c2 FROM t2 x4 LEFT JOIN t2 x5 ON x4.id = x5.a CROSS JOIN t2 x6 GROUP BY x4.a, x5.s) x3 WHERE x3.c0 BETWEEN x3.c0 AND x3.c0) u2) x1 FULL JOIN t2 x7 ON x1.c0 = x7.a LEFT JOIN t0 x8 ON x7.id = x8.b AND x1.c0 = x1.c0",
+  "SELECT DISTINCT (SELECT COUNT(*) FROM (SELECT MAX(x6.id) AS c0, x4.a AS c1, x5.s AS c2 FROM t2 x4 LEFT JOIN t2 x5 ON x4.id = x5.a CROSS JOIN t2 x6 GROUP BY x4.a, x5.s) x9) AS c0, x7.b AS c1 FROM (SELECT * FROM (SELECT x2.b AS c0 FROM t0 x2) u1 INTERSECT SELECT * FROM (SELECT x3.c0 AS c0 FROM (SELECT MAX(x6.id) AS c0, x4.a AS c1, x5.s AS c2 FROM t2 x4 LEFT JOIN t2 x5 ON x4.id = x5.a CROSS JOIN t2 x6 GROUP BY x4.a, x5.s) x3) u2) x1 FULL JOIN t2 x7 ON x1.c0 = x7.a LEFT JOIN t0 x8 ON x7.id = x8.b AND x1.c0 = x1.c0",
+  "SELECT (SELECT COUNT(*) FROM (SELECT MAX(x6.id) AS c0, x4.a AS c1, x5.s AS c2 FROM t2 x4 LEFT JOIN t2 x5 ON x4.id = x5.a CROSS JOIN t2 x6 GROUP BY x4.a, x5.s) x9) AS c0, x7.b AS c1 FROM (SELECT * FROM (SELECT x2.b AS c0 FROM t0 x2) u1 INTERSECT SELECT * FROM (SELECT x3.c0 AS c0 FROM (SELECT MAX(x6.id) AS c0, x4.a AS c1, x5.s AS c2 FROM t2 x4 LEFT JOIN t2 x5 ON x4.id = x5.a CROSS JOIN t2 x6 GROUP BY x4.a, x5.s) x3) u2) x1 FULL JOIN t2 x7 ON x1.c0 = x7.a LEFT JOIN t0 x8 ON x7.id = x8.b AND x1.c0 = x1.c0",
+  "SELECT (SELECT COUNT(*) FROM (SELECT MAX(x6.id) AS c0, x4.a AS c1, x5.s AS c2 FROM t2 x4 LEFT JOIN t2 x5 ON x4.id = x5.a CROSS JOIN t2 x6 GROUP BY x4.a, x5.s) x9) AS c0, x7.b AS c1 FROM (SELECT * FROM (SELECT x2.a AS c0 FROM t0 x2) u1 INTERSECT SELECT * FROM (SELECT x3.c0 AS c0 FROM (SELECT MAX(x6.id) AS c0, x4.a AS c1, x5.s AS c2 FROM t2 x4 LEFT JOIN t2 x5 ON x4.id = x5.a CROSS JOIN t2 x6 GROUP BY x4.a, x5.s) x3) u2) x1 FULL JOIN t2 x7 ON x1.c0 = x7.a LEFT JOIN t0 x8 ON x7.id = x8.b AND x1.c0 = x1.c0",
+  "SELECT (SELECT COUNT(*) FROM (SELECT MAX(x6.id) AS c0, x4.a AS c1, x5.s AS c2 FROM t2 x4 LEFT JOIN t2 x5 ON x4.id = x5.a CROSS JOIN t2 x6 GROUP BY x4.a, x5.s) x9) AS c0, x7.b AS c1 FROM (SELECT * FROM (SELECT x2.a AS c0 FROM t0 x2) u1 UNION ALL SELECT * FROM (SELECT x3.c0 AS c0 FROM (SELECT MAX(x6.id) AS c0, x4.a AS c1, x5.s AS c2 FROM t2 x4 LEFT JOIN t2 x5 ON x4.id = x5.a CROSS JOIN t2 x6 GROUP BY x4.a, x5.s) x3) u2) x1 FULL JOIN t2 x7 ON x1.c0 = x7.a LEFT JOIN t0 x8 ON x7.id = x8.b AND x1.c0 = x1.c0",
+  "SELECT (SELECT COUNT(*) FROM (SELECT MAX(x6.id) AS c0, x4.a AS c1, x5.s AS c2 FROM t2 x4 LEFT JOIN t2 x5 ON x4.id = x5.a CROSS JOIN t2 x6 GROUP BY x4.a, x5.s) x9) AS c0, x7.b AS c1 FROM (SELECT * FROM (SELECT x2.a AS c0 FROM t0 x2) u1 UNION ALL SELECT * FROM (SELECT x3.c0 AS c0 FROM (SELECT MAX(x6.id) AS c0, x4.a AS c1, x5.s AS c2 FROM t2 x4 LEFT JOIN t2 x5 ON x4.id = x5.a CROSS JOIN t2 x6 GROUP BY x4.a, x5.s) x3) u2) x1 FULL JOIN t0 x7 ON x1.c0 = x7.a LEFT JOIN t0 x8 ON x7.id = x8.b AND x1.c0 = x1.c0",
+  "SELECT (SELECT COUNT(*) FROM (SELECT MAX(x6.id) AS c0, x4.a AS c1, x5.s AS c2 FROM t2 x4 LEFT JOIN t2 x5 ON x4.id = x5.a CROSS JOIN t2 x6 GROUP BY x4.a, x5.s) x8) AS c0, x7.b AS c1 FROM (SELECT * FROM (SELECT x2.a AS c0 FROM t0 x2) u1 UNION ALL SELECT * FROM (SELECT x3.c0 AS c0 FROM (SELECT MAX(x6.id) AS c0, x4.a AS c1, x5.s AS c2 FROM t2 x4 LEFT JOIN t2 x5 ON x4.id = x5.a CROSS JOIN t2 x6 GROUP BY x4.a, x5.s) x3) u2) x1 LEFT JOIN t0 x7 ON x1.c0 = x7.b AND x1.c0 = x1.c0",
+  "SELECT (SELECT COUNT(*) FROM (SELECT SUM(x6.id) AS c0, x4.a AS c1, x5.s AS c2 FROM t2 x4 LEFT JOIN t2 x5 ON x4.id = x5.a CROSS JOIN t2 x6 GROUP BY x4.a, x5.s) x8) AS c0, x7.b AS c1 FROM (SELECT * FROM (SELECT x2.a AS c0 FROM t0 x2) u1 UNION ALL SELECT * FROM (SELECT x3.c0 AS c0 FROM (SELECT SUM(x6.id) AS c0, x4.a AS c1, x5.s AS c2 FROM t2 x4 LEFT JOIN t2 x5 ON x4.id = x5.a CROSS JOIN t2 x6 GROUP BY x4.a, x5.s) x3) u2) x1 LEFT JOIN t0 x7 ON x1.c0 = x7.b AND x1.c0 = x1.c0",
+  "SELECT (SELECT COUNT(*) FROM (SELECT SUM(x6.id) AS c0, x4.a AS c1, x5.s AS c2 FROM t2 x4 LEFT JOIN t2 x5 ON x4.id = x5.a CROSS JOIN t2 x6 GROUP BY x4.a, x5.s) x8) AS c0, x7.b AS c1 FROM (SELECT * FROM (SELECT x2.a AS c0 FROM t0 x2) u1 UNION ALL SELECT * FROM (SELECT x3.c0 AS c0 FROM (SELECT SUM(x6.id) AS c0, x4.a AS c1, x5.s AS c2 FROM t2 x4 LEFT JOIN t2 x5 ON x4.id = x5.a CROSS JOIN t2 x6 GROUP BY x4.a, x5.s) x3) u2) x1 LEFT JOIN t0 x7 ON x1.c0 = x7.a AND x1.c0 = x1.c0",
+  "SELECT (SELECT COUNT(*) FROM (SELECT SUM(x6.id) AS c0, x4.a AS c1, x5.s AS c2 FROM t2 x4 LEFT JOIN t2 x5 ON x4.id = x5.a CROSS JOIN t2 x6 GROUP BY x4.a, x5.s) x8) AS c0, x7.a AS c1 FROM (SELECT * FROM (SELECT x2.a AS c0 FROM t0 x2) u1 UNION ALL SELECT * FROM (SELECT x3.c0 AS c0 FROM (SELECT SUM(x6.id) AS c0, x4.a AS c1, x5.s AS c2 FROM t2 x4 LEFT JOIN t2 x5 ON x4.id = x5.a CROSS JOIN t2 x6 GROUP BY x4.a, x5.s) x3) u2) x1 LEFT JOIN t0 x7 ON x1.c0 = x7.a AND x1.c0 = x1.c0",
+  "SELECT (SELECT COUNT(*) FROM (SELECT SUM(x6.id) AS c0, x4.a AS c1, x5.s AS c2 FROM t2 x4 LEFT JOIN t2 x5 ON x4.id = x5.a CROSS JOIN t2 x6 GROUP BY x4.a, x5.s) x8) AS c0 FROM (SELECT * FROM (SELECT x2.a AS c0 FROM t0 x2) u1 UNION ALL SELECT * FROM (SELECT x3.c0 AS c0 FROM (SELECT SUM(x6.id) AS c0, x4.a AS c1, x5.s AS c2 FROM t2 x4 LEFT JOIN t2 x5 ON x4.id = x5.a CROSS JOIN t2 x6 GROUP BY x4.a, x5.s) x3) u2) x1 LEFT JOIN t0 x7 ON x1.c0 = x7.a AND x1.c0 = x1.c0",
+  "SELECT (SELECT COUNT(*) FROM (SELECT SUM(x6.id) AS c0, x4.a AS c1, x5.s AS c2 FROM t2 AS x4 LEFT JOIN t2 AS x5 ON x4.id = x5.a CROSS JOIN t2 AS x6 GROUP BY x4.a, x5.s) AS x8) AS c0 FROM (SELECT * FROM (SELECT x2.a AS c0 FROM t0 AS x2) AS u1 UNION ALL SELECT * FROM (SELECT x3.c0 AS c0 FROM (SELECT SUM(x6.id) AS c0, x4.a AS c1, x5.s AS c2 FROM t2 AS x4 LEFT JOIN t2 AS x5 ON x4.id = x5.a CROSS JOIN t2 AS x6 GROUP BY x4.a, x5.s) AS x3) AS u2) AS x1 LEFT JOIN t0 AS x7 ON x1.c0 = x7.a AND x1.c0 = x1.c0",
+  "SELECT (SELECT COUNT(*) FROM (SELECT SUM(x6.id) AS c0, x4.a AS c1, x5.s AS c2 FROM t2 AS x4 LEFT JOIN t2 AS x5 ON x4.id = x5.a CROSS JOIN t2 AS x6 GROUP BY x4.a, x5.s) AS x8) AS c0 FROM (SELECT * FROM (SELECT x2.a AS c0 FROM t0 AS x2) AS u1 UNION ALL SELECT * FROM (SELECT x3.c0 AS c0 FROM (SELECT SUM(x6.id) AS c0, x4.a AS c1, x5.s AS c2 FROM t2 AS x4 LEFT JOIN t2 AS x5 ON x4.id = x5.a CROSS JOIN t2 AS x6 GROUP BY x4.a, x5.s) AS x3) AS u2) AS x1",
+  "SELECT (SELECT COUNT(*) FROM (SELECT SUM(x6.id) AS c0, x4.a AS c1, x5.s AS c2 FROM t2 AS x4 LEFT JOIN t2 AS x5 ON x4.id = x5.a CROSS JOIN t2 AS x6 GROUP BY x4.a, x5.s) AS x8) AS c0 FROM (SELECT * FROM (SELECT x3.c0 AS c0 FROM (SELECT SUM(x6.id) AS c0, x4.a AS c1, x5.s AS c2 FROM t2 AS x4 LEFT JOIN t2 AS x5 ON x4.id = x5.a CROSS JOIN t2 AS x6 GROUP BY x4.a, x5.s) AS x3) AS u2) AS x1",
+  "SELECT (SELECT COUNT(*) FROM (SELECT SUM(x6.id) AS c0, x4.a AS c1, x5.s AS c2 FROM t2 AS x4 LEFT JOIN t2 AS x5 ON x4.id = x5.a CROSS JOIN t2 AS x6 GROUP BY x4.a, x5.s) AS x8) AS c0 FROM (SELECT x3.c0 AS c0 FROM (SELECT SUM(x6.id) AS c0, x4.a AS c1, x5.s AS c2 FROM t2 AS x4 LEFT JOIN t2 AS x5 ON x4.id = x5.a CROSS JOIN t2 AS x6 GROUP BY x4.a, x5.s) AS x3) AS x1",
+  "SELECT (SELECT COUNT(*) FROM (SELECT SUM(x6.id) AS c0, x4.a AS c1, x5.s AS c2 FROM t2 AS x4 LEFT JOIN t2 AS x5 ON x4.id = x5.a CROSS JOIN t2 AS x6 GROUP BY x4.a, x5.s) AS x8) AS c0 FROM (SELECT SUM(x6.id) AS c0, x4.a AS c1, x5.s AS c2 FROM t2 AS x4 LEFT JOIN t2 AS x5 ON x4.id = x5.a CROSS JOIN t2 AS x6 GROUP BY x4.a, x5.s) AS x1",
+  "SELECT (SELECT COUNT(*) FROM (SELECT SUM(x6.id) AS c0, x4.a AS c1, x5.s AS c2 FROM t2 AS x4 LEFT JOIN t2 AS x5 ON x4.id = x5.a CROSS JOIN t2 AS x6 GROUP BY x4.a, x5.s) AS x8) AS c0 FROM (SELECT SUM(x6.id) AS c0, x5.s AS c2 FROM t2 AS x4 LEFT JOIN t2 AS x5 ON x4.id = x5.a CROSS JOIN t2 AS x6 GROUP BY x4.a, x5.s) AS x1",
+  "SELECT (SELECT COUNT(*) FROM (SELECT SUM(x6.id) AS c0, x4.a AS c1, x5.s AS c2 FROM t2 AS x4 LEFT JOIN t2 AS x5 ON x4.id = x5.a CROSS JOIN t2 AS x6 GROUP BY x4.a, x5.s) AS x8) AS c0 FROM (SELECT SUM(x6.id) AS c0 FROM t2 AS x4 LEFT JOIN t2 AS x5 ON x4.id = x5.a CROSS JOIN t2 AS x6 GROUP BY x4.a, x5.s) AS x1",
+  "SELECT (SELECT COUNT(*) FROM (SELECT SUM(x6.id) AS c0, x4.a AS c1, x5.s AS c2 FROM t2 AS x4 LEFT JOIN t2 AS x5 ON x4.id = x5.a CROSS JOIN t2 AS x6 GROUP BY x4.a, x5.s) AS x8) AS c0 FROM (SELECT SUM(x6.id) AS c0 FROM t2 AS x4 LEFT JOIN t2 AS x5 ON x4.id = x5.a CROSS JOIN t2 AS x6 GROUP BY x5.s) AS x1",
+  "SELECT (SELECT COUNT(*) FROM (SELECT SUM(x6.id) AS c0, x5.s AS c2 FROM t2 AS x4 LEFT JOIN t2 AS x5 ON x4.id = x5.a CROSS JOIN t2 AS x6 GROUP BY x4.a, x5.s) AS x8) AS c0 FROM (SELECT SUM(x6.id) AS c0 FROM t2 AS x4 LEFT JOIN t2 AS x5 ON x4.id = x5.a CROSS JOIN t2 AS x6 GROUP BY x5.s) AS x1",
+  "SELECT (SELECT COUNT(*) FROM (SELECT SUM(x6.id) AS c0 FROM t2 AS x4 LEFT JOIN t2 AS x5 ON x4.id = x5.a CROSS JOIN t2 AS x6 GROUP BY x4.a, x5.s) AS x8) AS c0 FROM (SELECT SUM(x6.id) AS c0 FROM t2 AS x4 LEFT JOIN t2 AS x5 ON x4.id = x5.a CROSS JOIN t2 AS x6 GROUP BY x5.s) AS x1"
+ ],
+ "sql": "SELECT (SELECT COUNT(*) FROM (SELECT SUM(x6.id) AS c0 FROM t2 AS x4 LEFT JOIN t2 AS x5 ON x4.id = x5.a CROSS JOIN t2 AS x6 GROUP BY x4.a, x5.s) AS x8) AS c0 FROM (SELECT SUM(x6.id) AS c0 FROM t2 AS x4 LEFT JOIN t2 AS x5 ON x4.id = x5.a CROSS JOIN t2 AS x6 GROUP BY x5.s) AS x1",
+ "choices": [],
+ "tables": {
+  "t0": {
+   "rows": [],
+   "keyed": false,
+   "churn": false
+  },
+  "t1": {
+   "rows": [],
+   "keyed": false,
+   "churn": false
+  },
+  "t2": {
+   "rows": [
+    [
+     6,
+     0,
+     null,
+     ""
+    ],
+    [
+     7,
+     3,
+     0,
+     ""
+    ]
+   ],
+   "keyed": false,
+   "churn": false
+  }
+ }
+}
